@@ -1,0 +1,15 @@
+{
+  "id": "SIG-2027-005",
+  "asset": "AVAX/USDT",
+  "side": "short",
+  "entry": 38.5,
+  "take_profit": 42.0,
+  "stop_loss": 36.0,
+  "leverage": 5,
+  "venue": "perp",
+  "timeframe": "4h",
+  "issued_at": "2024-01-01T00:00:00Z",
+  "expires_at": "2024-02-01T00:00:00Z",
+  "rationale": "Failed breakout fade — short into the rejection wick.",
+  "sources": ["bybit:AVAXUSDT:4h"]
+}

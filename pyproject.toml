@@ -1,0 +1,37 @@
+[project]
+name = "ai-trading-signal-auditor"
+version = "0.1.0"
+description = "Multi-agent AI auditor for trading signals — schema validator, risk rule engine, market context checker, LLM reasoner, report synth. Reference proof bundle pre-wired for Mimo Capital integration (vault-borrow leverage signal review)."
+requires-python = ">=3.10"
+authors = [{ name = "SpectreDark" }]
+license = { text = "MIT" }
+readme = "README.md"
+
+dependencies = [
+  "click>=8.1",
+  "rich>=13.7",
+  "openai>=1.30",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.5",
+  "cairosvg>=2.7",
+  "pillow>=10.0",
+]
+
+[project.scripts]
+signal-audit = "signal_auditor.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/signal_auditor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

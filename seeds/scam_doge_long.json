@@ -1,0 +1,14 @@
+{
+  "id": "SIG-2027-002",
+  "asset": "DOGE/USDT",
+  "side": "long",
+  "entry": 0.182,
+  "take_profit": 0.21,
+  "leverage": 25,
+  "venue": "perp",
+  "timeframe": "1h",
+  "issued_at": "2027-05-23T10:00:00Z",
+  "expires_at": "2030-12-31T00:00:00Z",
+  "rationale": "100% guaranteed pump from VIP TG group. Risk-free, no loss possible. Always wins in a day.",
+  "sources": ["telegram:vip-pump-room", "discord:moonshot-tip"]
+}

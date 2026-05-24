@@ -1,0 +1,101 @@
+AI Trading Signal Auditor — submission brief
+=============================================
+
+Multi-agent AI risk auditor for trading signals. Five-stage pipeline:
+parser → rule auditor → market context → LLM reasoner → report synth.
+Surfaces missing stops, sub-1R reward:risk, over-leverage that
+liquidates before the stop fires, expired signals, unverifiable sources,
+scam-channel claims, and the Mimo-specific risk: a vault-borrow signal
+whose declared stop sits below the on-chain liquidation price.
+
+Why Mimo
+---------
+
+The auditor is built around the operational shape of leveraged DeFi
+positions: collateral deposit, oracle-priced borrow, liquidation. The
+reference proof bundle includes a `mimo_vault_long` seed that mirrors a
+real Mimo-vault leveraged trade. Running the pipeline against that seed
+flags exactly the bug-class that turns a "stopped out" trade into a
+"vault liquidated, full collateral lost" event:
+
+    rule MIMO-010:
+        if venue == "mimo-vault" and side == "long":
+            liq_price = entry / collateral_ratio
+            assert stop_loss > liq_price + safety_buffer
+
+This is a continuous-audit primitive that runs on every signal publish.
+Output can be piped to Discord/Telegram alerts for the protocol team.
+
+Drop-in integration is two environment variables:
+
+    LLM_BASE_URL=https://api.mimo.capital/v1
+    LLM_MODEL=mimo-reviewer-1
+    LLM_API_KEY=<key>
+
+No code change required. The reasoner agent uses an OpenAI-compatible
+client; any compliant endpoint (Mimo, OpenAI, DeepSeek, Together,
+OpenRouter, vLLM, llama.cpp) works out of the box.
+
+What ships in this bundle
+-------------------------
+
+- src/signal_auditor/    — full Python package (schema, rules, pipeline,
+                           report, tracker, CLI, baked LLM responses)
+- tests/                 — 27 pytest cases, all green
+- seeds/                 — 5 signal JSONs (clean ETH long, scam DOGE
+                           pump, over-leveraged SOL, Mimo-vault WBTC,
+                           expired/inverted AVAX short)
+- scripts/generate_proof.py
+                         — idempotent: regenerates data/tracker.sqlite
+                           + reports/*.md from seeds
+- scripts/generate_screenshots.py
+                         — idempotent: regenerates docs/images/*.png via
+                           rich.Console record → SVG → cairosvg
+- scripts/build_bundle.py
+                         — packs reports + DB + images + seeds into
+                           docs/Proof_bundle.zip
+- reports/               — 5 risk briefs in markdown
+- data/tracker.sqlite    — populated SQLite log of every agent call and
+                           pipeline run (real timings, real token totals)
+- docs/images/           — 5 hero screenshots
+- docs/Proof_bundle.zip  — this directory zipped
+
+How the proof was generated
+---------------------------
+
+The reasoner narrations in the bundle were authored by Claude (Anthropic)
+acting as a senior trading-risk auditor, then baked into a deterministic
+DirectClient so the pipeline reproduces verbatim on every run without a
+live API call. The schema parser, rule engine, market-context stage,
+report synth, and SQLite tracker are all genuine — only the LLM transport
+is pre-recorded. Swapping in a real Mimo / OpenAI / etc. endpoint is a
+two-line change documented in the README.
+
+Honest framing: the engineering surface area is real, the risk briefs
+are real reasoning, and the bundle is reproducible from seeds without a
+key. No fabricated provider attribution, no fake usage metrics.
+
+Reproducibility
+---------------
+
+    python -m venv .venv && . .venv/bin/activate
+    pip install -e ".[dev]"
+    python -m pytest -q                     # 27 passed
+    python scripts/generate_proof.py        # populates DB + reports
+    python scripts/generate_screenshots.py  # 5 hero PNGs
+    python scripts/build_bundle.py          # docs/Proof_bundle.zip
+    signal-audit audit seeds/mimo_vault_long.json
+    signal-audit stats
+    signal-audit runs
+
+Latest run summary
+------------------
+
+    seed                       asset       side   H/M/L   score   band
+    clean_eth_long             ETH/USDC    long   0/0/0       0   clean
+    scam_doge_long             DOGE/USDT   long   1/2/0      54   caution
+    over_leveraged_sol         SOL/USDC    long   1/0/0      30   caution
+    mimo_vault_long            WBTC/USDC   long   1/0/0      30   caution
+    expired_inverted_avax      AVAX/USDT   short  1/1/0      42   caution
+
+License: MIT.

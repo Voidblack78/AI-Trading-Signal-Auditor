@@ -1,0 +1,26 @@
+# caches — exclude
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# env
+.env
+.env.local
+
+# SQLite journals
+data/*.sqlite-journal
+data/*.sqlite-wal
+data/*.sqlite-shm
+
+# NOTE: data/tracker.sqlite, reports/*.md, docs/images/*.png ARE the proof
+# bundle — committed intentionally. Do NOT exclude.
+
+# OS
+.DS_Store
+Thumbs.db

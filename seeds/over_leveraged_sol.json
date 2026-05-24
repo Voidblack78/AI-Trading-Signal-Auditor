@@ -1,0 +1,15 @@
+{
+  "id": "SIG-2027-003",
+  "asset": "SOL/USDC",
+  "side": "long",
+  "entry": 175.0,
+  "stop_loss": 168.0,
+  "take_profit": 195.0,
+  "leverage": 50,
+  "venue": "perp",
+  "timeframe": "15m",
+  "issued_at": "2027-05-23T11:00:00Z",
+  "expires_at": "2030-12-31T00:00:00Z",
+  "rationale": "Quick 15m scalp on SOL. Tight stop, big size.",
+  "sources": ["binance:SOLUSDC:15m"]
+}

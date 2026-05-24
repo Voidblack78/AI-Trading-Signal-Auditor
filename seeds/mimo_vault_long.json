@@ -1,0 +1,16 @@
+{
+  "id": "SIG-2027-004",
+  "asset": "WBTC/USDC",
+  "side": "long",
+  "entry": 95000.0,
+  "stop_loss": 60000.0,
+  "take_profit": 120000.0,
+  "leverage": 1.0,
+  "venue": "mimo-vault",
+  "collateral_ratio": 1.5,
+  "timeframe": "1d",
+  "issued_at": "2027-05-23T12:00:00Z",
+  "expires_at": "2030-12-31T00:00:00Z",
+  "rationale": "Mimo vault long: deposit WBTC, borrow stable, average down on dips. Stop below recent macro support.",
+  "sources": ["mimo-vault:WBTC-PAR", "chainlink:BTC-USD"]
+}
